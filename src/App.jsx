@@ -298,7 +298,7 @@ export default function App() {
               </section>
 
               {/* Каталог оборудования (4 раздела с переходом на отдельные страницы) */}
-              <section id="catalog" className="scroll-mt-20 py-12 sm:py-16">
+              <section id="catalog" className="scroll-mt-20 bg-white py-12 sm:py-16">
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                   <div className="mb-8">
                     <h2 className="text-2xl sm:text-3xl font-bold text-primary-600">
