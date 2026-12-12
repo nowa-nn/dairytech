@@ -8,21 +8,26 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        serif: ['"Libertinus Serif"', 'Georgia', 'serif'],
       },
       colors: {
         primary: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
+          50: '#e6f1fa',
+          100: '#cce3f5',
+          500: '#005BA1',
+          600: '#005BA1',
+          700: '#00467D',
         },
         dairy: {
-          50: '#f2f7f9',
-          100: '#dfecf2',
-          600: '#37728B',
-          700: '#066A94',
-          800: '#004460',
+          50: '#e6f1fa',
+          100: '#cce3f5',
+          600: '#005BA1',
+          700: '#005BA1',
+          800: '#00467D',
+        },
+        meadow: {
+          100: '#eef3b8',
+          200: '#d9e282',
         },
       },
     },

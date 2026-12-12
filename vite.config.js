@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     watch: {
-      ignored: ['**/*.~tmp', '**/капля.jpg*', '**/public/images/**'],
+      ignored: ['**/*.~tmp'],
     },
   },
 })

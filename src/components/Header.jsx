@@ -1,16 +1,15 @@
 import { useState } from 'react'
-import { Menu, X, ChevronDown, Phone, Mail } from 'lucide-react'
-import { navItems, catalogSections } from '../data/siteContent'
+import { PhoneSolid, MailSolid, ChevronDownSolid, MenuSolid, CloseSolid } from './SolidIcons'
+import { siteMeta, navItems, catalogSections } from '../data/siteContent'
 
-export default function Header({ onSelectCatalogSection }) {
+export default function Header({ currentRoute, onNavigate }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileCatalogOpen, setMobileCatalogOpen] = useState(false)
   const [desktopCatalogOpen, setDesktopCatalogOpen] = useState(false)
 
-  const handleCatalogPick = (sectionId) => {
-    if (onSelectCatalogSection) {
-      onSelectCatalogSection(sectionId)
-    }
+  const handleNavClick = (e, route, href) => {
+    e.preventDefault()
+    onNavigate(route, href)
     setDesktopCatalogOpen(false)
     setMobileMenuOpen(false)
   }
@@ -19,21 +18,26 @@ export default function Header({ onSelectCatalogSection }) {
     <header className="sticky top-0 z-40 w-full bg-white border-b border-gray-200 shadow-sm">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-[72px] gap-4 flex-nowrap">
-          {/* Логотип-капля слева и текст ДейриТек на десктопе */}
-          <a href="#top" aria-label="На главную" className="flex items-center gap-2.5 shrink-0">
+          {/* Логотип-капля слева и название ДейриТек на русском (Libertinus Serif, #005BA1) */}
+          <a
+            href="#top"
+            onClick={(e) => handleNavClick(e, 'home', '#top')}
+            aria-label="На главную"
+            className="flex items-center gap-2 shrink-0"
+          >
             <img
-              src="images/kaplya.jpg"
-              alt="ДейриТек"
-              className="h-10 sm:h-12 lg:h-14 w-auto object-contain"
+              src="images/kaplya-clean.png"
+              alt={siteMeta.brandShort}
+              className="h-10 sm:h-11 lg:h-12 w-auto object-contain"
             />
-            <span className="hidden lg:inline font-bold text-xl text-dairy-800 whitespace-nowrap">
-              ДейриТек
+            <span className="hidden sm:inline font-serif font-bold text-2xl text-primary-600 tracking-tight whitespace-nowrap">
+              {siteMeta.brandShort}
             </span>
           </a>
 
-          {/* Десктопная навигация (все пункты в одну строку) */}
+          {/* Десктопная навигация */}
           <nav
-            className="hidden lg:flex items-center gap-0.5 xl:gap-1 flex-nowrap min-w-0"
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1 flex-nowrap min-w-0 font-sans"
             aria-label="Основная навигация"
           >
             {navItems.map((item) =>
@@ -46,21 +50,26 @@ export default function Header({ onSelectCatalogSection }) {
                 >
                   <a
                     href={item.href}
-                    className="inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-md text-[13px] xl:text-sm font-medium text-gray-700 hover:text-primary-600 hover:bg-gray-50 transition-colors duration-150 whitespace-nowrap"
+                    onClick={(e) => handleNavClick(e, item.route, item.href)}
+                    className={`inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-md text-sm font-medium transition-colors duration-150 whitespace-nowrap ${
+                      currentRoute.startsWith('catalog:')
+                        ? 'text-primary-600 bg-primary-50'
+                        : 'text-gray-700 hover:text-primary-600 hover:bg-gray-50'
+                    }`}
                   >
                     {item.label}
-                    <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
+                    <ChevronDownSolid className="w-4 h-4 text-primary-600 shrink-0" />
                   </a>
 
                   {desktopCatalogOpen && (
-                    <div className="absolute left-0 top-full pt-1 w-72 z-50">
+                    <div className="absolute left-0 top-full pt-1 w-80 z-50">
                       <div className="bg-white border border-gray-200 rounded-md shadow-md py-1.5">
                         {catalogSections.map((sec) => (
                           <a
                             key={sec.id}
-                            href="#catalog"
-                            onClick={() => handleCatalogPick(sec.id)}
-                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-primary-600 transition-colors duration-150"
+                            href={`#/catalog/${sec.id}`}
+                            onClick={(e) => handleNavClick(e, `catalog:${sec.id}`)}
+                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors duration-150"
                           >
                             {sec.title}
                           </a>
@@ -73,7 +82,12 @@ export default function Header({ onSelectCatalogSection }) {
                 <a
                   key={item.label}
                   href={item.href}
-                  className="px-2.5 xl:px-3 py-2 rounded-md text-[13px] xl:text-sm font-medium text-gray-700 hover:text-primary-600 hover:bg-gray-50 transition-colors duration-150 whitespace-nowrap shrink-0"
+                  onClick={(e) => handleNavClick(e, item.route, item.href)}
+                  className={`px-2.5 xl:px-3 py-2 rounded-md text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                    currentRoute === item.route && item.route !== 'home'
+                      ? 'text-primary-600 bg-primary-50'
+                      : 'text-gray-700 hover:text-primary-600 hover:bg-gray-50'
+                  }`}
                 >
                   {item.label}
                 </a>
@@ -81,32 +95,32 @@ export default function Header({ onSelectCatalogSection }) {
             )}
           </nav>
 
-          {/* Быстрые контакты (на планшете и десктопе) */}
+          {/* Быстрые контакты справа */}
           <div className="hidden md:flex items-center gap-4 xl:gap-5 text-sm shrink-0">
             <a
-              href="tel:+74957456794"
+              href={`tel:${siteMeta.phoneHref}`}
               className="inline-flex items-center gap-1.5 font-semibold text-gray-900 hover:text-primary-600 transition-colors duration-150 whitespace-nowrap"
             >
-              <Phone className="w-4 h-4 text-dairy-600 shrink-0" />
-              8 (495) 745-67-94
+              <PhoneSolid className="w-4 h-4 text-primary-600 shrink-0" />
+              {siteMeta.phoneDisplay}
             </a>
             <a
-              href="mailto:info@dairytech.ru"
+              href={`mailto:${siteMeta.email}`}
               className="hidden xl:inline-flex items-center gap-1.5 text-gray-600 hover:text-primary-600 transition-colors duration-150 whitespace-nowrap"
             >
-              <Mail className="w-4 h-4 text-dairy-600 shrink-0" />
-              info@dairytech.ru
+              <MailSolid className="w-4 h-4 text-primary-600 shrink-0" />
+              {siteMeta.email}
             </a>
           </div>
 
-          {/* Иконка телефона (на мобильном) и кнопка бургер-меню */}
+          {/* Мобильные кнопки */}
           <div className="flex items-center gap-1 lg:hidden">
             <a
-              href="tel:+74957456794"
-              aria-label="8 (495) 745-67-94"
-              className="md:hidden p-2 rounded-md text-dairy-700 hover:bg-gray-100 transition-colors duration-150"
+              href={`tel:${siteMeta.phoneHref}`}
+              aria-label={siteMeta.phoneDisplay}
+              className="md:hidden p-2 rounded-md text-primary-600 hover:bg-gray-100 transition-colors duration-150"
             >
-              <Phone className="w-5 h-5" />
+              <PhoneSolid className="w-5 h-5" />
             </a>
             <button
               type="button"
@@ -115,7 +129,7 @@ export default function Header({ onSelectCatalogSection }) {
               aria-label="Меню"
               className="p-2 rounded-md text-gray-700 hover:bg-gray-100 transition-colors duration-150"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <CloseSolid className="w-6 h-6" /> : <MenuSolid className="w-6 h-6" />}
             </button>
           </div>
         </div>
@@ -131,7 +145,7 @@ export default function Header({ onSelectCatalogSection }) {
                   <div className="flex items-center justify-between">
                     <a
                       href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={(e) => handleNavClick(e, item.route, item.href)}
                       className="flex-1 px-3 py-2.5 rounded-md text-base font-medium text-gray-800 hover:bg-gray-50 hover:text-primary-600 transition-colors duration-150"
                     >
                       {item.label}
@@ -140,9 +154,9 @@ export default function Header({ onSelectCatalogSection }) {
                       type="button"
                       onClick={() => setMobileCatalogOpen((prev) => !prev)}
                       aria-label={item.label}
-                      className="p-2.5 rounded-md text-gray-500 hover:bg-gray-50 transition-colors duration-150"
+                      className="p-2.5 rounded-md text-primary-600 hover:bg-gray-50 transition-colors duration-150"
                     >
-                      <ChevronDown
+                      <ChevronDownSolid
                         className={`w-5 h-5 transition-transform duration-150 ${
                           mobileCatalogOpen ? 'rotate-180' : ''
                         }`}
@@ -150,12 +164,12 @@ export default function Header({ onSelectCatalogSection }) {
                     </button>
                   </div>
                   {mobileCatalogOpen && (
-                    <div className="pl-5 pr-2 py-1 space-y-1 border-l-2 border-gray-200 ml-3">
+                    <div className="pl-5 pr-2 py-1 space-y-1 border-l-2 border-primary-600 ml-3">
                       {catalogSections.map((sec) => (
                         <a
                           key={sec.id}
-                          href="#catalog"
-                          onClick={() => handleCatalogPick(sec.id)}
+                          href={`#/catalog/${sec.id}`}
+                          onClick={(e) => handleNavClick(e, `catalog:${sec.id}`)}
                           className="block px-3 py-2 rounded-md text-sm text-gray-600 hover:bg-gray-50 hover:text-primary-600 transition-colors duration-150"
                         >
                           {sec.title}
@@ -168,7 +182,7 @@ export default function Header({ onSelectCatalogSection }) {
                 <a
                   key={item.label}
                   href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => handleNavClick(e, item.route, item.href)}
                   className="block px-3 py-2.5 rounded-md text-base font-medium text-gray-800 hover:bg-gray-50 hover:text-primary-600 transition-colors duration-150"
                 >
                   {item.label}
@@ -178,25 +192,18 @@ export default function Header({ onSelectCatalogSection }) {
 
             <div className="pt-3 mt-2 border-t border-gray-200 px-3 space-y-2 text-sm">
               <a
-                href="tel:+74957456794"
+                href={`tel:${siteMeta.phoneHref}`}
                 className="flex items-center gap-2 font-semibold text-gray-900"
               >
-                <Phone className="w-4 h-4 text-dairy-600" />
-                тел./факс 8 (495) 745-67-94
+                <PhoneSolid className="w-4 h-4 text-primary-600" />
+                тел. {siteMeta.phoneDisplay}
               </a>
               <a
-                href="tel:+74959714942"
-                className="flex items-center gap-2 font-medium text-gray-700"
+                href={`mailto:${siteMeta.email}`}
+                className="flex items-center gap-2 text-primary-600"
               >
-                <Phone className="w-4 h-4 text-dairy-600" />
-                тел. 8 (495) 971-49-42
-              </a>
-              <a
-                href="mailto:info@dairytech.ru"
-                className="flex items-center gap-2 text-dairy-700"
-              >
-                <Mail className="w-4 h-4 text-dairy-600" />
-                info@dairytech.ru
+                <MailSolid className="w-4 h-4 text-primary-600" />
+                {siteMeta.email}
               </a>
             </div>
           </div>
