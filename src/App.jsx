@@ -625,8 +625,8 @@ export default function App() {
                   Вернуться в контакты
                 </button>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                  <div className="lg:col-span-7 bg-white border border-gray-200 shadow-sm rounded-lg p-6 sm:p-8">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                  <div className="lg:col-span-7 h-full bg-white border border-gray-200 shadow-sm rounded-lg p-6 sm:p-8 flex flex-col justify-center">
                     <h1 className="flex items-center gap-2.5 text-2xl font-bold text-primary-600 mb-6">
                       <BuildingSolid className="w-6 h-6" />
                       {requisitesContent.heading}
