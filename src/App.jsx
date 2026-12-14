@@ -235,7 +235,7 @@ export default function App() {
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                   <div className="mb-4 pr-10">
                     <h2 className={`text-2xl sm:text-3xl font-bold ${stageTheme.headingClass}`}>
-                      Этапы работы
+                      «Начало – половина дела»
                     </h2>
                   </div>
 
@@ -310,7 +310,7 @@ export default function App() {
                     {catalogSections.map((section) => (
                       <div
                         key={section.id}
-                        className="bg-white border border-gray-200 hover:border-primary-600 rounded-lg shadow-sm flex flex-col overflow-hidden transition-colors duration-150"
+                        className="bg-white border-2 border-primary-600 hover:ring-2 hover:ring-primary-600 rounded-lg shadow-sm flex flex-col overflow-hidden transition-all duration-150"
                       >
                         <div className="h-48 bg-gray-100 flex items-center justify-center overflow-hidden border-b border-gray-100">
                           <img
@@ -350,7 +350,7 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Блок 3: О компании (новый текст + фото Аленка-коровка + фото календарь 2006) */}
+              {/* Блок 3: О компании (новый текст + фото Аленка-коровка) */}
               <section id="about" className="scroll-mt-20 bg-white border-y border-gray-200 py-12 sm:py-16">
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -358,15 +358,6 @@ export default function App() {
                       <h2 className="text-2xl sm:text-3xl font-bold text-primary-600 mb-6">
                         {aboutContent.heading}
                       </h2>
-
-                      {/* На мобильной версии второе изображение (календарь 2006) размещается сразу под заголовком */}
-                      <div className="block lg:hidden mb-6 overflow-hidden rounded-lg border border-gray-200 shadow-sm bg-gray-50">
-                        <img
-                          src="images/about-calendar-2006.png"
-                          alt="ДейриТек — Современные технологии производства молока"
-                          className="block w-full h-auto object-cover"
-                        />
-                      </div>
 
                       <div className="space-y-4 text-base text-gray-700 leading-relaxed">
                         {aboutContent.paragraphs.map((paragraph, index) => (
@@ -378,16 +369,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="lg:col-span-5 space-y-6">
-                      {/* На десктопной версии календарь 2006 сверху, Аленка-коровка под ним */}
-                      <div className="hidden lg:block overflow-hidden rounded-lg border border-gray-200 shadow-sm bg-gray-50">
-                        <img
-                          src="images/about-calendar-2006.png"
-                          alt="ДейриТек — Современные технологии производства молока"
-                          className="block w-full h-auto object-cover"
-                        />
-                      </div>
-
+                    <div className="lg:col-span-5">
                       <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm bg-gray-50">
                         <img
                           src="images/about-photo.jpg"
@@ -556,6 +538,10 @@ export default function App() {
                     <div className="text-base font-semibold text-primary-600">
                       {contactsContent.companyRussian}
                     </div>
+                    <p className="flex items-start gap-2 text-sm sm:text-base text-gray-700">
+                      <MapPinSolid className="w-4 h-4 text-primary-600 shrink-0 mt-1" />
+                      <span>{contactsContent.mainAddress}</span>
+                    </p>
                     <p className="flex items-center gap-2 pt-1">
                       <PhoneSolid className="w-4 h-4 text-primary-600 shrink-0" />
                       <a
@@ -639,18 +625,28 @@ export default function App() {
                   Вернуться в контакты
                 </button>
 
-                <div className="bg-white border border-gray-200 shadow-sm rounded-lg p-6 sm:p-8 max-w-2xl">
-                  <h1 className="flex items-center gap-2.5 text-2xl font-bold text-primary-600 mb-6">
-                    <BuildingSolid className="w-6 h-6" />
-                    {requisitesContent.heading}
-                  </h1>
-                  <dl className="space-y-2.5 text-base text-gray-800">
-                    {requisitesContent.lines.map((line, idx) => (
-                      <div key={idx} className={idx === 0 ? 'font-bold text-gray-900' : ''}>
-                        {line}
-                      </div>
-                    ))}
-                  </dl>
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                  <div className="lg:col-span-7 bg-white border border-gray-200 shadow-sm rounded-lg p-6 sm:p-8">
+                    <h1 className="flex items-center gap-2.5 text-2xl font-bold text-primary-600 mb-6">
+                      <BuildingSolid className="w-6 h-6" />
+                      {requisitesContent.heading}
+                    </h1>
+                    <dl className="space-y-2.5 text-base text-gray-800">
+                      {requisitesContent.lines.map((line, idx) => (
+                        <div key={idx} className={idx === 0 ? 'font-bold text-gray-900' : ''}>
+                          {line}
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+
+                  <div className="lg:col-span-5 overflow-hidden rounded-lg border border-gray-200 shadow-sm bg-gray-50">
+                    <img
+                      src="images/about-calendar-2006.png"
+                      alt="ДейриТек — Современные технологии производства молока"
+                      className="block w-full h-auto object-cover"
+                    />
+                  </div>
                 </div>
               </div>
             </section>
