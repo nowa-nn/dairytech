@@ -34,59 +34,13 @@ function getInitialRoute() {
   return 'home'
 }
 
-const STAGE_THEMES = {
-  white: {
-    id: 'white',
-    label: 'Белый фон',
-    swatch: '#ffffff',
-    sectionClass: 'bg-white border-b border-gray-200',
-    headingClass: 'text-primary-600',
-    introClass: 'text-gray-800',
-    cardClass: 'bg-white border-2 border-primary-600',
-    cardHeaderClass: 'bg-primary-600 text-white',
-    arrowClass: 'text-primary-600',
-  },
-  blue: {
-    id: 'blue',
-    label: 'Синий фон с белыми шапками',
-    swatch: '#005BA1',
-    sectionClass: 'bg-primary-600 border-b border-primary-700',
-    headingClass: 'text-white',
-    introClass: 'text-white/95',
-    cardClass: 'bg-white border border-white/80',
-    cardHeaderClass: 'bg-white text-primary-600 border-b border-gray-200',
-    arrowClass: 'text-white',
-  },
-  green: {
-    id: 'green',
-    label: 'Зелёный фон',
-    swatch: '#2E8B3C',
-    sectionClass: 'bg-[#2E8B3C] border-b border-[#236E2E]',
-    headingClass: 'text-white',
-    introClass: 'text-white/95',
-    cardClass: 'bg-white border border-white/80',
-    cardHeaderClass: 'bg-primary-600 text-white',
-    arrowClass: 'text-white',
-  },
-  client: {
-    id: 'client',
-    label: 'Фон с примера заказчика',
-    swatch: '#D9E282',
-    sectionClass: 'bg-meadow-200 border-b border-gray-200',
-    headingClass: 'text-primary-600',
-    introClass: 'text-gray-900',
-    cardClass: 'bg-white border-2 border-primary-600',
-    cardHeaderClass: 'bg-primary-600 text-white',
-    arrowClass: 'text-primary-600',
-  },
-}
-
-const STAGE_THEME_ORDER = ['white', 'blue', 'green', 'client']
-
 export default function App() {
   const [route, setRoute] = useState(getInitialRoute)
-  const [stageThemeKey, setStageThemeKey] = useState('white')
   const [activeStageModal, setActiveStageModal] = useState(null)
+  const [logoFont, setLogoFont] = useState('serif')
+  const [alternatingBg, setAlternatingBg] = useState(false)
+
+  const logoFontClass = logoFont === 'serif' ? 'font-logo-serif' : 'font-serif'
 
   useEffect(() => {
     const onHashChange = () => setRoute(getInitialRoute())
@@ -131,25 +85,23 @@ export default function App() {
     ? catalogSections.find((s) => s.id === route.replace('catalog:', ''))
     : null
 
-  const stageTheme = STAGE_THEMES[stageThemeKey]
-
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
       <div id="top" />
 
-      <Header currentRoute={route} onNavigate={navigateTo} />
+      <Header currentRoute={route} onNavigate={navigateTo} logoFontClass={logoFontClass} />
 
-      <TopCowBanner onNavigate={navigateTo} />
+      <TopCowBanner onNavigate={navigateTo} logoFontClass={logoFontClass} />
 
       <div className="relative z-10 flex-1 flex flex-col bg-gray-50">
         <main className="flex-1">
           {route === 'home' && (
             <>
-              {/* Блок 1: Главный вводный блок + визитка на всю ширину карточки */}
+              {/* Блок 1: Главный вводный блок + визитка (одинаковая высота на десктопе) */}
               <section className="bg-white border-b border-gray-200">
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-                    <div className="lg:col-span-8 space-y-4">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+                    <div className="lg:col-span-8 flex flex-col justify-between space-y-4">
                       <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-primary-600 tracking-tight">
                         {homepageIntro.heading}
                       </h1>
@@ -160,39 +112,39 @@ export default function App() {
                         </p>
                       ))}
 
-                      <div className="pt-2 space-y-2">
-                        <h2 className="text-base sm:text-lg font-bold text-primary-600 uppercase tracking-wide">
+                      <div className="pt-2 space-y-2.5">
+                        <p className="text-base sm:text-lg font-bold text-primary-600 uppercase tracking-wide text-center py-1">
                           {homepageIntro.advantageHeading}
-                        </h2>
+                        </p>
                         <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
                           {homepageIntro.advantageText}
                         </p>
                       </div>
                     </div>
 
-                    <div className="lg:col-span-4">
-                      <div className="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+                    <div className="lg:col-span-4 flex">
+                      <div className="w-full h-full bg-gray-50 border border-gray-200 rounded-lg overflow-hidden shadow-sm flex flex-col">
                         {/* Изображение визитки на всю ширину карточки */}
-                        <div className="relative w-full aspect-[248/158] bg-white border-b border-gray-200">
+                        <div className="relative w-full aspect-[248/158] bg-white border-b border-gray-200 shrink-0">
                           <img
                             src={homepageIntro.image}
                             alt={siteMeta.companyName}
                             className="w-full h-full object-fill block"
                           />
-                          {/* HTML-логотип на визитке: капля + ДейриТек без мелкого текста */}
+                          {/* HTML-логотип на визитке: капля + ДейриТек */}
                           <div className="absolute left-[42%] top-[33%] w-[28.5%] h-[23%] flex items-center justify-center gap-1 px-0.5 pointer-events-none select-none">
                             <img
                               src="images/kaplya-clean.png"
                               alt=""
                               className="h-[52%] w-auto object-contain shrink-0"
                             />
-                            <span className="font-serif font-bold text-primary-600 text-[11px] sm:text-[13px] lg:text-[12px] xl:text-[14px] leading-none whitespace-nowrap">
+                            <span className={`${logoFontClass} font-bold text-primary-600 text-[11px] sm:text-[13px] lg:text-[12px] xl:text-[14px] leading-none whitespace-nowrap`}>
                               {siteMeta.brandShort}
                             </span>
                           </div>
                         </div>
 
-                        <div className="p-5 sm:p-6">
+                        <div className="flex-1 p-5 sm:p-6 flex items-center">
                           <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
                             {homepageIntro.cardCaption}
                           </p>
@@ -203,61 +155,40 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Блок 2: Этапы работы с блеклым переключателем фона у правой границы экрана и попапом */}
-              <section className={`relative py-12 sm:py-16 transition-colors duration-200 ${stageTheme.sectionClass}`}>
-                {/* Блеклый переключатель цвета фона блока у правой границы экрана */}
-                <div
-                  aria-label="Выбор фона блока Этапы работы"
-                  className="absolute right-2 sm:right-3 top-4 sm:top-6 z-20 flex flex-col gap-1.5 p-1.5 rounded-md bg-white/70 border border-gray-300/70 opacity-45 hover:opacity-100 transition-opacity duration-150"
-                >
-                  {STAGE_THEME_ORDER.map((key) => {
-                    const t = STAGE_THEMES[key]
-                    const isActive = stageThemeKey === key
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => setStageThemeKey(key)}
-                        title={t.label}
-                        aria-label={t.label}
-                        aria-pressed={isActive}
-                        style={{ backgroundColor: t.swatch }}
-                        className={`w-5 h-5 rounded-full border transition-transform duration-150 ${
-                          isActive
-                            ? 'border-gray-900 ring-2 ring-primary-600/60 scale-110'
-                            : 'border-gray-400 hover:scale-105'
-                        }`}
-                      />
-                    )
-                  })}
-                </div>
-
+              {/* Блок 2: «Начало – половина дела» (синий фон немного бледнее шапок карточек) */}
+              <section className="bg-[#2B78B8] border-b border-[#22649B] py-12 sm:py-16">
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-                  <div className="mb-4 pr-10">
-                    <h2 className={`text-2xl sm:text-3xl font-bold ${stageTheme.headingClass}`}>
+                  <div className="mb-4">
+                    <h2 className="text-2xl sm:text-3xl font-bold text-white">
                       «Начало – половина дела»
                     </h2>
                   </div>
 
-                  <p className={`text-base sm:text-lg leading-relaxed max-w-5xl mb-8 pr-10 font-medium ${stageTheme.introClass}`}>
+                  <p className="text-base sm:text-lg leading-relaxed max-w-5xl mb-8 font-medium text-white/95">
                     {stagesContent.intro}
                   </p>
 
                   <div className="flex flex-col lg:flex-row items-stretch gap-4">
                     {stagesContent.items.map((stage, idx) => (
                       <div key={stage.id} className="contents">
-                        <article
-                          className={`flex-1 rounded-lg shadow-sm overflow-hidden flex flex-col ${stageTheme.cardClass}`}
-                        >
-                          {/* Шапка карточки */}
-                          <div className={`px-4 py-3 text-center ${stageTheme.cardHeaderClass}`}>
-                            <h3 className="text-base sm:text-lg font-bold leading-snug">
-                              {stage.title}
+                        <article className="flex-1 bg-white rounded-lg shadow-sm overflow-hidden flex flex-col">
+                          {/* Синяя шапка карточки: крупнее, капсом, ровно на две строчки */}
+                          <div className="bg-primary-600 text-white px-4 py-3.5 text-center min-h-[72px] lg:min-h-[84px] flex items-center justify-center">
+                            <h3 className="text-base sm:text-lg xl:text-[19px] font-bold uppercase leading-snug tracking-wide">
+                              {stage.titleLines ? (
+                                <>
+                                  {stage.titleLines[0]}
+                                  <br />
+                                  {stage.titleLines[1]}
+                                </>
+                              ) : (
+                                stage.title
+                              )}
                             </h3>
                           </div>
 
-                          {/* Фото */}
-                          <div className="h-52 bg-gray-100 overflow-hidden border-b border-gray-200">
+                          {/* Фото (одинаковый уровень) */}
+                          <div className="h-52 bg-gray-100 overflow-hidden border-b border-gray-200 shrink-0">
                             <img
                               src={stage.image}
                               alt={stage.title}
@@ -265,7 +196,7 @@ export default function App() {
                             />
                           </div>
 
-                          {/* Краткий текст и кнопка открытия попапа */}
+                          {/* Краткий текст (одинаковый уровень) и кнопка попапа */}
                           <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                             <p className="text-sm sm:text-base text-gray-800 leading-relaxed">
                               {stage.summary}
@@ -286,7 +217,7 @@ export default function App() {
 
                         {/* Залитая стрелка между окошками */}
                         {idx < stagesContent.items.length - 1 && (
-                          <div className={`flex items-center justify-center shrink-0 py-1 lg:py-0 lg:px-1 ${stageTheme.arrowClass}`}>
+                          <div className="flex items-center justify-center shrink-0 py-1 lg:py-0 lg:px-1 text-white">
                             <ArrowRightSolid className="hidden lg:block w-8 h-8" />
                             <ArrowDownSolid className="block lg:hidden w-7 h-7" />
                           </div>
@@ -297,7 +228,7 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Каталог оборудования (4 раздела с переходом на отдельные страницы) */}
+              {/* Каталог оборудования (выровнено по уровням: картинка, заголовок, текст) */}
               <section id="catalog" className="scroll-mt-20 bg-white py-12 sm:py-16">
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                   <div className="mb-8">
@@ -312,7 +243,7 @@ export default function App() {
                         key={section.id}
                         className="bg-white border-2 border-primary-600 hover:ring-2 hover:ring-primary-600 rounded-lg shadow-sm flex flex-col overflow-hidden transition-all duration-150"
                       >
-                        <div className="h-48 bg-gray-100 flex items-center justify-center overflow-hidden border-b border-gray-100">
+                        <div className="h-48 bg-gray-100 flex items-center justify-center overflow-hidden border-b border-gray-100 shrink-0">
                           <img
                             src={section.image}
                             alt={section.title}
@@ -322,7 +253,7 @@ export default function App() {
 
                         <div className="p-5 flex-1 flex flex-col justify-between">
                           <div>
-                            <h3 className="text-lg font-bold text-primary-600 mb-2.5">
+                            <h3 className="text-xl font-bold text-primary-600 leading-snug mb-3 lg:min-h-[56px] flex items-start">
                               {section.title}
                             </h3>
                             <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
@@ -350,27 +281,52 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Блок 3: О компании (новый текст + фото Аленка-коровка) */}
-              <section id="about" className="scroll-mt-20 bg-white border-y border-gray-200 py-12 sm:py-16">
+              {/* Блок 3: О компании (прилипающее фото Аленки-коровки на десктопе, фон меняется при чередовании) */}
+              <section
+                id="about"
+                className={`scroll-mt-20 border-y py-12 sm:py-16 transition-colors duration-200 ${
+                  alternatingBg
+                    ? 'bg-[#2B78B8] border-[#22649B]'
+                    : 'bg-white border-gray-200'
+                }`}
+              >
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                     <div className="lg:col-span-7">
-                      <h2 className="text-2xl sm:text-3xl font-bold text-primary-600 mb-6">
+                      <h2
+                        className={`text-2xl sm:text-3xl font-bold mb-6 ${
+                          alternatingBg ? 'text-white' : 'text-primary-600'
+                        }`}
+                      >
                         {aboutContent.heading}
                       </h2>
 
-                      <div className="space-y-4 text-base text-gray-700 leading-relaxed">
+                      <div
+                        className={`space-y-4 text-base leading-relaxed ${
+                          alternatingBg ? 'text-white/95' : 'text-gray-700'
+                        }`}
+                      >
                         {aboutContent.paragraphs.map((paragraph, index) => (
                           <p key={index}>{paragraph}</p>
                         ))}
-                        <p className="font-serif font-bold italic text-primary-600 text-lg pt-2">
+                        <p
+                          className={`font-serif font-bold italic text-lg pt-2 ${
+                            alternatingBg ? 'text-white' : 'text-primary-600'
+                          }`}
+                        >
                           {aboutContent.closingLine}
                         </p>
                       </div>
                     </div>
 
-                    <div className="lg:col-span-5">
-                      <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm bg-gray-50">
+                    <div className="lg:col-span-5 lg:sticky lg:top-24">
+                      <div
+                        className={`overflow-hidden rounded-lg shadow-sm ${
+                          alternatingBg
+                            ? 'border border-white/30 bg-white/10'
+                            : 'border border-gray-200 bg-gray-50'
+                        }`}
+                      >
                         <img
                           src="images/about-photo.jpg"
                           alt={aboutContent.heading}
@@ -513,9 +469,9 @@ export default function App() {
             </section>
           )}
 
-          {/* Отдельная страница: Контакты */}
+          {/* Отдельная страница: Контакты (один шрифт, синий заголовок крупнее, остальное серым, выровнено по уровням) */}
           {route === 'contacts' && (
-            <section className="py-10 sm:py-14">
+            <section className="py-10 sm:py-14 font-sans">
               <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
                 <button
                   type="button"
@@ -531,69 +487,74 @@ export default function App() {
                 </h1>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="bg-white border border-gray-200 shadow-sm rounded-lg p-6 space-y-3">
-                    <div className="text-lg font-bold text-gray-900">
-                      {contactsContent.companyEnglish}
-                    </div>
-                    <div className="text-base font-semibold text-primary-600">
-                      {contactsContent.companyRussian}
-                    </div>
-                    <p className="flex items-start gap-2 text-sm sm:text-base text-gray-700">
-                      <MapPinSolid className="w-4 h-4 text-primary-600 shrink-0 mt-1" />
+                  {/* Карточка 1: Основной офис */}
+                  <div className="bg-white border border-gray-200 shadow-sm rounded-lg p-6 flex flex-col gap-3 text-sm sm:text-base text-gray-600">
+                    <h2 className="font-sans text-lg xl:text-xl font-bold text-primary-600 md:min-h-[32px] whitespace-nowrap">
+                      {contactsContent.companyRussian} / {contactsContent.companyEnglish}
+                    </h2>
+                    <p className="flex items-start gap-2 md:min-h-[52px]">
+                      <MapPinSolid className="w-4 h-4 text-gray-500 shrink-0 mt-1" />
                       <span>{contactsContent.mainAddress}</span>
                     </p>
-                    <p className="flex items-center gap-2 pt-1">
-                      <PhoneSolid className="w-4 h-4 text-primary-600 shrink-0" />
+                    <p className="flex items-center gap-2 md:min-h-[28px]">
+                      <PhoneSolid className="w-4 h-4 text-gray-500 shrink-0" />
                       <a
                         href={`tel:${contactsContent.mainPhone.tel}`}
-                        className="font-semibold text-gray-900 hover:text-primary-600"
+                        className="text-gray-600 hover:text-gray-900 transition-colors duration-150"
                       >
                         {contactsContent.mainPhone.display}
                       </a>
                     </p>
-                    <p className="flex items-center gap-2">
-                      <MailSolid className="w-4 h-4 text-primary-600 shrink-0" />
+                    <p className="flex items-center gap-2 md:min-h-[28px]">
+                      <MailSolid className="w-4 h-4 text-gray-500 shrink-0" />
                       <a
                         href={`mailto:${contactsContent.mainEmail}`}
-                        className="text-primary-600 hover:text-primary-700"
+                        className="text-gray-600 hover:text-gray-900 transition-colors duration-150"
                       >
                         {contactsContent.mainEmail}
                       </a>
                     </p>
                   </div>
 
+                  {/* Карточки 2 и 3: Склады в Москве и Белгороде */}
                   {contactsContent.warehouses.map((wh) => (
                     <div
                       key={wh.title}
-                      className="bg-white border border-gray-200 shadow-sm rounded-lg p-6 space-y-3"
+                      className="bg-white border border-gray-200 shadow-sm rounded-lg p-6 flex flex-col gap-3 text-sm sm:text-base text-gray-600"
                     >
-                      <h2 className="text-lg font-bold text-primary-600">{wh.title}</h2>
-                      <p className="flex items-start gap-2 text-sm sm:text-base text-gray-700">
-                        <MapPinSolid className="w-4 h-4 text-primary-600 shrink-0 mt-1" />
+                      <h2 className="font-sans text-lg xl:text-xl font-bold text-primary-600 md:min-h-[32px]">
+                        {wh.title}
+                      </h2>
+                      <p className="flex items-start gap-2 md:min-h-[52px]">
+                        <MapPinSolid className="w-4 h-4 text-gray-500 shrink-0 mt-1" />
                         <span>{wh.address}</span>
                       </p>
-                      {wh.phone && (
-                        <p className="flex items-center gap-2 text-sm sm:text-base">
-                          <PhoneSolid className="w-4 h-4 text-primary-600 shrink-0" />
-                          <a
-                            href={`tel:${wh.phone.tel}`}
-                            className="font-semibold text-gray-900 hover:text-primary-600"
-                          >
-                            {wh.phone.display}
-                          </a>
-                        </p>
-                      )}
-                      {wh.email && (
-                        <p className="flex items-center gap-2 text-sm sm:text-base">
-                          <MailSolid className="w-4 h-4 text-primary-600 shrink-0" />
-                          <a
-                            href={`mailto:${wh.email}`}
-                            className="text-primary-600 hover:text-primary-700"
-                          >
-                            {wh.email}
-                          </a>
-                        </p>
-                      )}
+                      <div className="md:min-h-[28px] flex items-center">
+                        {wh.phone && (
+                          <p className="flex items-center gap-2">
+                            <PhoneSolid className="w-4 h-4 text-gray-500 shrink-0" />
+                            <a
+                              href={`tel:${wh.phone.tel}`}
+                              className="text-gray-600 hover:text-gray-900 transition-colors duration-150"
+                            >
+                              {wh.phone.display}
+                            </a>
+                          </p>
+                        )}
+                      </div>
+                      <div className="md:min-h-[28px] flex items-center">
+                        {wh.email && (
+                          <p className="flex items-center gap-2">
+                            <MailSolid className="w-4 h-4 text-gray-500 shrink-0" />
+                            <a
+                              href={`mailto:${wh.email}`}
+                              className="text-gray-600 hover:text-gray-900 transition-colors duration-150"
+                            >
+                              {wh.email}
+                            </a>
+                          </p>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -612,7 +573,7 @@ export default function App() {
             </section>
           )}
 
-          {/* Отдельная страница: Наши реквизиты */}
+          {/* Отдельная страница: Наши реквизиты (RU + EN колонки, высота равна изображению) */}
           {route === 'requisites' && (
             <section className="py-10 sm:py-14">
               <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -631,13 +592,22 @@ export default function App() {
                       <BuildingSolid className="w-6 h-6" />
                       {requisitesContent.heading}
                     </h1>
-                    <dl className="space-y-2.5 text-base text-gray-800">
-                      {requisitesContent.lines.map((line, idx) => (
-                        <div key={idx} className={idx === 0 ? 'font-bold text-gray-900' : ''}>
-                          {line}
-                        </div>
-                      ))}
-                    </dl>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                      <dl className="space-y-2 text-sm sm:text-base text-gray-800">
+                        {requisitesContent.lines.map((line, idx) => (
+                          <div key={idx} className={idx === 0 ? 'font-bold text-gray-900' : ''}>
+                            {line}
+                          </div>
+                        ))}
+                      </dl>
+                      <dl className="space-y-2 text-sm sm:text-base text-gray-800 md:border-l md:border-gray-200 md:pl-6">
+                        {requisitesContent.linesEn.map((line, idx) => (
+                          <div key={idx} className={idx === 0 ? 'font-bold text-gray-900' : ''}>
+                            {line}
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
                   </div>
 
                   <div className="lg:col-span-5 overflow-hidden rounded-lg border border-gray-200 shadow-sm bg-gray-50">
@@ -655,6 +625,50 @@ export default function App() {
 
         <Footer onNavigate={navigateTo} />
       </div>
+
+      {/* Блеклый переключатель у правой границы экрана: шрифт лого и чередование фона блоков */}
+      <aside
+        aria-label="Настройки предпросмотра"
+        className="fixed right-2 sm:right-3 top-1/2 -translate-y-1/2 z-40 opacity-45 hover:opacity-100 transition-opacity duration-150 bg-white/95 border border-gray-300 rounded-lg shadow-sm p-2.5 text-xs text-gray-700 space-y-2.5 max-w-[155px]"
+      >
+        <div className="space-y-1">
+          <div className="font-semibold text-gray-600">Шрифт лого:</div>
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              onClick={() => setLogoFont('serif')}
+              className={`px-2 py-1 rounded text-left transition-colors ${
+                logoFont === 'serif'
+                  ? 'bg-primary-600 text-white font-medium'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              С засечками
+            </button>
+            <button
+              type="button"
+              onClick={() => setLogoFont('sans')}
+              className={`px-2 py-1 rounded text-left transition-colors ${
+                logoFont === 'sans'
+                  ? 'bg-primary-600 text-white font-medium'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              Без засечек
+            </button>
+          </div>
+        </div>
+
+        <label className="flex items-start gap-1.5 pt-2 border-t border-gray-200 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={alternatingBg}
+            onChange={(e) => setAlternatingBg(e.target.checked)}
+            className="mt-0.5 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
+          />
+          <span className="leading-tight">Чередовать фон блоков</span>
+        </label>
+      </aside>
 
       {/* Попап с подробной информацией об этапе работы */}
       {activeStageModal && (

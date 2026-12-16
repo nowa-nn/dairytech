@@ -8,7 +8,8 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        serif: ['"Libertinus Serif"', 'Georgia', 'serif'],
+        serif: ['Rubik', 'system-ui', 'sans-serif'],
+        'logo-serif': ['"Libertinus Serif"', 'Georgia', 'serif'],
       },
       colors: {
         primary: {

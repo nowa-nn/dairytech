@@ -1,6 +1,6 @@
 import { siteMeta } from '../data/siteContent'
 
-export default function TopCowBanner({ onNavigate }) {
+export default function TopCowBanner({ onNavigate, logoFontClass = 'font-logo-serif' }) {
   return (
     <div
       aria-label={`${siteMeta.companyName} — ${siteMeta.tagline}`}
@@ -37,19 +37,19 @@ export default function TopCowBanner({ onNavigate }) {
               alt=""
               className="h-[22px] sm:h-[34px] md:h-[40px] lg:h-[50px] xl:h-[58px] w-auto object-contain shrink-0"
             />
-            <span className="font-serif font-bold text-primary-600 leading-none tracking-tight text-[20px] sm:text-[32px] md:text-[36px] lg:text-[46px] xl:text-[56px]">
+            <span className={`${logoFontClass} font-bold text-primary-600 leading-none tracking-tight text-[20px] sm:text-[32px] md:text-[36px] lg:text-[46px] xl:text-[56px]`}>
               {siteMeta.brandShort}
             </span>
           </div>
           <div className="w-full h-[1px] md:h-[1.5px] bg-primary-600/75 my-0.5 sm:my-1 md:my-1.5" />
-          <div className="font-serif italic font-bold text-primary-600 leading-[1.12] text-[8.5px] sm:text-[13px] md:text-[14px] lg:text-[18px] xl:text-[22px]">
+          <div className={`${logoFontClass} italic font-bold text-primary-600 leading-[1.12] text-[8.5px] sm:text-[13px] md:text-[14px] lg:text-[18px] xl:text-[22px]`}>
             <div className="text-left pl-[4%]">Современные технологии</div>
             <div className="text-right pr-[2%]">производства молока</div>
           </div>
         </div>
 
         {/* Надпись под травой справа — видна и на мобайле, и на десктопе */}
-        <span className="block absolute bottom-[2px] sm:bottom-[4px] md:bottom-[5px] right-[2.5%] sm:right-[3%] md:right-[4%] font-serif italic font-bold text-primary-600 leading-none text-[9px] sm:text-[13px] md:text-[14px] lg:text-[18px] xl:text-[21px] pointer-events-none">
+        <span className={`block absolute bottom-[2px] sm:bottom-[4px] md:bottom-[5px] right-[2.5%] sm:right-[3%] md:right-[4%] ${logoFontClass} italic font-bold text-primary-600 leading-none text-[9px] sm:text-[13px] md:text-[14px] lg:text-[18px] xl:text-[21px] pointer-events-none`}>
           {siteMeta.sinceText}
         </span>
       </a>

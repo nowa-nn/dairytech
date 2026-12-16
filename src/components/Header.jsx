@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { PhoneSolid, MailSolid, ChevronDownSolid, MenuSolid, CloseSolid } from './SolidIcons'
 import { siteMeta, navItems, catalogSections } from '../data/siteContent'
 
-export default function Header({ currentRoute, onNavigate }) {
+export default function Header({ currentRoute, onNavigate, logoFontClass = 'font-logo-serif' }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileCatalogOpen, setMobileCatalogOpen] = useState(false)
   const [desktopCatalogOpen, setDesktopCatalogOpen] = useState(false)
@@ -30,7 +30,7 @@ export default function Header({ currentRoute, onNavigate }) {
               alt={siteMeta.brandShort}
               className="h-10 sm:h-11 lg:h-12 w-auto object-contain"
             />
-            <span className="hidden sm:inline font-serif font-bold text-2xl text-primary-600 tracking-tight whitespace-nowrap">
+            <span className={`hidden sm:inline ${logoFontClass} font-bold text-3xl text-primary-600 tracking-tight whitespace-nowrap`}>
               {siteMeta.brandShort}
             </span>
           </a>
