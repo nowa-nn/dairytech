@@ -8,7 +8,6 @@ import {
   MapPinSolid,
   BuildingSolid,
   WrenchSolid,
-  ExternalLinkSolid,
   CloseSolid,
 } from './components/SolidIcons'
 import TopCowBanner from './components/TopCowBanner'
@@ -19,11 +18,14 @@ import {
   homepageIntro,
   stagesContent,
   catalogSections,
+  navozPageContent,
+  individualPageContent,
   aboutContent,
   serviceContent,
   contactsContent,
   requisitesContent,
 } from './data/siteContent'
+import { pastbishchnoePageContent, stoilovoePageContent } from './data/catalogPagesData'
 
 function getInitialRoute() {
   const h = window.location.hash
@@ -37,10 +39,8 @@ function getInitialRoute() {
 export default function App() {
   const [route, setRoute] = useState(getInitialRoute)
   const [activeStageModal, setActiveStageModal] = useState(null)
-  const [logoFont, setLogoFont] = useState('serif')
-  const [alternatingBg, setAlternatingBg] = useState(false)
-
-  const logoFontClass = logoFont === 'serif' ? 'font-logo-serif' : 'font-serif'
+  const [activeCatalogItemModal, setActiveCatalogItemModal] = useState(null)
+  const [activeIndividualModal, setActiveIndividualModal] = useState(null)
 
   useEffect(() => {
     const onHashChange = () => setRoute(getInitialRoute())
@@ -49,13 +49,17 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!activeStageModal) return
+    if (!activeStageModal && !activeCatalogItemModal && !activeIndividualModal) return
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setActiveStageModal(null)
+      if (e.key === 'Escape') {
+        setActiveStageModal(null)
+        setActiveCatalogItemModal(null)
+        setActiveIndividualModal(null)
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeStageModal])
+  }, [activeStageModal, activeCatalogItemModal, activeIndividualModal])
 
   const navigateTo = (nextRoute, anchor) => {
     setRoute(nextRoute)
@@ -89,9 +93,9 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
       <div id="top" />
 
-      <Header currentRoute={route} onNavigate={navigateTo} logoFontClass={logoFontClass} />
+      <Header currentRoute={route} onNavigate={navigateTo} logoFontClass="font-logo-serif" />
 
-      <TopCowBanner onNavigate={navigateTo} logoFontClass={logoFontClass} />
+      <TopCowBanner onNavigate={navigateTo} logoFontClass="font-logo-serif" />
 
       <div className="relative z-10 flex-1 flex flex-col bg-gray-50">
         <main className="flex-1">
@@ -138,7 +142,7 @@ export default function App() {
                               alt=""
                               className="h-[52%] w-auto object-contain shrink-0"
                             />
-                            <span className={`${logoFontClass} font-bold text-primary-600 text-[11px] sm:text-[13px] lg:text-[12px] xl:text-[14px] leading-none whitespace-nowrap`}>
+                            <span className="font-logo-serif font-bold text-primary-600 text-[11px] sm:text-[13px] lg:text-[12px] xl:text-[14px] leading-none whitespace-nowrap">
                               {siteMeta.brandShort}
                             </span>
                           </div>
@@ -281,52 +285,27 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Блок 3: О компании (прилипающее фото Аленки-коровки на десктопе, фон меняется при чередовании) */}
-              <section
-                id="about"
-                className={`scroll-mt-20 border-y py-12 sm:py-16 transition-colors duration-200 ${
-                  alternatingBg
-                    ? 'bg-[#2B78B8] border-[#22649B]'
-                    : 'bg-white border-gray-200'
-                }`}
-              >
+              {/* Блок 3: О компании (прилипающее фото Аленки-коровки на десктопе, белый фон) */}
+              <section id="about" className="scroll-mt-20 bg-white border-y border-gray-200 py-12 sm:py-16">
                 <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                     <div className="lg:col-span-7">
-                      <h2
-                        className={`text-2xl sm:text-3xl font-bold mb-6 ${
-                          alternatingBg ? 'text-white' : 'text-primary-600'
-                        }`}
-                      >
+                      <h2 className="text-2xl sm:text-3xl font-bold text-primary-600 mb-6">
                         {aboutContent.heading}
                       </h2>
 
-                      <div
-                        className={`space-y-4 text-base leading-relaxed ${
-                          alternatingBg ? 'text-white/95' : 'text-gray-700'
-                        }`}
-                      >
+                      <div className="space-y-4 text-base text-gray-700 leading-relaxed">
                         {aboutContent.paragraphs.map((paragraph, index) => (
                           <p key={index}>{paragraph}</p>
                         ))}
-                        <p
-                          className={`font-serif font-bold italic text-lg pt-2 ${
-                            alternatingBg ? 'text-white' : 'text-primary-600'
-                          }`}
-                        >
+                        <p className="font-serif font-bold italic text-primary-600 text-lg pt-2">
                           {aboutContent.closingLine}
                         </p>
                       </div>
                     </div>
 
                     <div className="lg:col-span-5 lg:sticky lg:top-24">
-                      <div
-                        className={`overflow-hidden rounded-lg shadow-sm ${
-                          alternatingBg
-                            ? 'border border-white/30 bg-white/10'
-                            : 'border border-gray-200 bg-gray-50'
-                        }`}
-                      >
+                      <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm bg-gray-50">
                         <img
                           src="images/about-photo.jpg"
                           alt={aboutContent.heading}
@@ -340,8 +319,322 @@ export default function App() {
             </>
           )}
 
-          {/* Отдельная страница: Раздел каталога */}
-          {activeCatalogSection && (
+          {/* Отдельная страница: Стойловое оборудование */}
+          {route === 'catalog:stoilovoe' && (
+            <section className="py-10 sm:py-14">
+              <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('home', '#catalog')}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-primary-700"
+                >
+                  <ArrowLeftSolid className="w-4 h-4" />
+                  Вернуться к каталогу на главной
+                </button>
+
+                <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                  <div className="space-y-4 flex-1">
+                    <h1 className="text-2xl sm:text-3xl font-bold text-primary-600">
+                      {stoilovoePageContent.heading}
+                    </h1>
+                    <ul className="space-y-2 text-base text-gray-700 leading-relaxed">
+                      {stoilovoePageContent.bullets.map((b, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <span className="text-primary-600 font-bold">•</span>
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('contacts')}
+                      className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-medium px-5 py-2.5 rounded-md transition-colors duration-150 text-sm sm:text-base whitespace-nowrap"
+                    >
+                      Связаться со специалистом
+                      <ArrowRightSolid className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {stoilovoePageContent.items.map((item) => (
+                    <article
+                      key={item.id}
+                      onClick={() => setActiveCatalogItemModal(item)}
+                      className="cursor-pointer bg-white border-2 border-primary-600 hover:ring-2 hover:ring-primary-600 rounded-lg shadow-sm overflow-hidden flex flex-col transition-all duration-150"
+                    >
+                      <div className="bg-primary-600 text-white px-4 py-3 text-center min-h-[68px] flex items-center justify-center">
+                        <h2 className="text-base sm:text-lg font-bold leading-snug">
+                          {item.title}
+                        </h2>
+                      </div>
+                      <div className="flex-1 aspect-[4/3] bg-gray-100 overflow-hidden">
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-full object-cover block"
+                        />
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Отдельная страница: Пастбищное оборудование */}
+          {route === 'catalog:pastbishchnoe' && (
+            <section className="py-10 sm:py-14">
+              <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('home', '#catalog')}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-primary-700"
+                >
+                  <ArrowLeftSolid className="w-4 h-4" />
+                  Вернуться к каталогу на главной
+                </button>
+
+                <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                  <div className="space-y-4 flex-1">
+                    <h1 className="text-2xl sm:text-3xl font-bold text-primary-600">
+                      {pastbishchnoePageContent.heading}
+                    </h1>
+                    <p className="text-base text-gray-700 leading-relaxed">
+                      {pastbishchnoePageContent.intro}
+                    </p>
+                  </div>
+                  <div className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('contacts')}
+                      className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-medium px-5 py-2.5 rounded-md transition-colors duration-150 text-sm sm:text-base whitespace-nowrap"
+                    >
+                      Связаться со специалистом
+                      <ArrowRightSolid className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {pastbishchnoePageContent.items.map((item) => (
+                    <article
+                      key={item.id}
+                      onClick={() => setActiveCatalogItemModal(item)}
+                      className="cursor-pointer bg-white border-2 border-primary-600 hover:ring-2 hover:ring-primary-600 rounded-lg shadow-sm overflow-hidden flex flex-col transition-all duration-150"
+                    >
+                      <div className="bg-primary-600 text-white px-4 py-3 text-center min-h-[68px] flex items-center justify-center">
+                        <h2 className="text-base sm:text-lg font-bold leading-snug">
+                          {item.title}
+                        </h2>
+                      </div>
+                      <div className="flex-1 aspect-[4/3] bg-gray-100 overflow-hidden">
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-full object-cover block"
+                        />
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Отдельная страница: Навозоудаление */}
+          {route === 'catalog:navozoudalenie' && (
+            <section className="py-10 sm:py-14">
+              <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('home', '#catalog')}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-primary-700"
+                >
+                  <ArrowLeftSolid className="w-4 h-4" />
+                  Вернуться к каталогу на главной
+                </button>
+
+                <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 sm:p-8 space-y-6">
+                  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                    <div className="space-y-4 flex-1">
+                      <div>
+                        <h1 className="text-2xl sm:text-3xl font-bold text-primary-600">
+                          {navozPageContent.heading}
+                        </h1>
+                        <p className="text-base sm:text-lg text-gray-600 mt-1">
+                          {navozPageContent.subtitle}
+                        </p>
+                      </div>
+
+                      <p className="text-base text-gray-700 leading-relaxed">
+                        <span className="font-bold text-gray-900">{navozPageContent.introTitle}</span>{' '}
+                        — {navozPageContent.introText}
+                      </p>
+                    </div>
+                    <div className="shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => navigateTo('contacts')}
+                        className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-medium px-5 py-2.5 rounded-md transition-colors duration-150 text-sm sm:text-base whitespace-nowrap"
+                      >
+                        Связаться со специалистом
+                        <ArrowRightSolid className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Схемы приводных станций */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                    {navozPageContent.driveStations.map((ds) => (
+                      <div
+                        key={ds.image}
+                        className="border border-gray-200 rounded-lg p-4 bg-gray-50 flex flex-col justify-between gap-3"
+                      >
+                        <p className="text-sm sm:text-base font-medium text-gray-800">
+                          {ds.caption}
+                        </p>
+                        <div className="bg-white border border-gray-200 rounded-md p-2 flex items-center justify-center">
+                          <img
+                            src={ds.image}
+                            alt={ds.caption}
+                            className="w-full max-h-44 object-contain"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Оборудование навозоудаления */}
+                <div className="space-y-6">
+                  {navozPageContent.items.map((item) => (
+                    <article
+                      key={item.id}
+                      className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden"
+                    >
+                      <div className="bg-primary-600 text-white px-6 py-3.5">
+                        <h2 className="text-lg sm:text-xl font-bold">{item.title}</h2>
+                      </div>
+                      <div className="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div className="lg:col-span-5 bg-gray-100 border border-gray-200 rounded-md overflow-hidden aspect-[4/3]">
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            className="w-full h-full object-cover block"
+                          />
+                        </div>
+                        <div className="lg:col-span-7 space-y-4">
+                          <p className="text-base text-gray-700 leading-relaxed">
+                            {item.description}
+                          </p>
+                          <p className="text-sm sm:text-base font-semibold text-primary-600">
+                            {item.spec}
+                          </p>
+                          {item.schemaImage && (
+                            <div className="bg-gray-50 border border-gray-200 rounded-md p-3 inline-block max-w-full">
+                              <img
+                                src={item.schemaImage}
+                                alt={`Схема: ${item.title}`}
+                                className="max-h-36 w-auto object-contain"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Отдельная страница: Индивидуальный заказ */}
+          {route === 'catalog:individual' && (
+            <section className="py-10 sm:py-14">
+              <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('home', '#catalog')}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-primary-700"
+                >
+                  <ArrowLeftSolid className="w-4 h-4" />
+                  Вернуться к каталогу на главной
+                </button>
+
+                <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                  <div className="space-y-3 flex-1">
+                    <h1 className="text-2xl sm:text-3xl font-bold text-primary-600">
+                      {individualPageContent.heading}
+                    </h1>
+                    <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
+                      {individualPageContent.intro}
+                    </p>
+                    <p className="text-base font-serif italic font-semibold text-primary-600">
+                      {individualPageContent.slogan}
+                    </p>
+                  </div>
+                  <div className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('contacts')}
+                      className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-medium px-5 py-2.5 rounded-md transition-colors duration-150 text-sm sm:text-base whitespace-nowrap"
+                    >
+                      Связаться со специалистом
+                      <ArrowRightSolid className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+                  {individualPageContent.items.map((item) => (
+                    <article
+                      key={item.id}
+                      className="bg-white border-2 border-primary-600 hover:ring-2 hover:ring-primary-600 rounded-lg shadow-sm overflow-hidden flex flex-col transition-all duration-150"
+                    >
+                      <div className="bg-primary-600 text-white px-5 py-3.5 text-center">
+                        <h2 className="text-lg sm:text-xl font-bold">{item.title}</h2>
+                      </div>
+
+                      <div className="aspect-[4/3] bg-gray-100 overflow-hidden border-b border-gray-200">
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          className="w-full h-full object-cover block"
+                        />
+                      </div>
+
+                      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <p className="text-base font-serif italic font-semibold text-primary-600 leading-snug">
+                          {item.slogan}
+                        </p>
+
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveIndividualModal(item)}
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-primary-700 transition-colors duration-150"
+                          >
+                            <span>Подробнее</span>
+                            <ArrowRightSolid className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Отдельная страница: Остальные разделы каталога */}
+          {activeCatalogSection &&
+            route !== 'catalog:stoilovoe' &&
+            route !== 'catalog:pastbishchnoe' &&
+            route !== 'catalog:navozoudalenie' &&
+            route !== 'catalog:individual' && (
             <section className="py-10 sm:py-14">
               <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                 <button
@@ -438,31 +731,41 @@ export default function App() {
                       {serviceContent.manufacturers.map((m) => (
                         <div
                           key={m.name}
-                          className="border border-gray-200 rounded-md p-4 bg-gray-50 space-y-1"
+                          className="border border-gray-200 rounded-md p-4 bg-gray-50 space-y-1.5"
                         >
-                          <div className="font-bold text-primary-600">{m.name}</div>
-                          <div className="text-sm text-gray-700">{m.scope}</div>
+                          <div className="font-bold text-primary-600 text-base">{m.name}</div>
+                          <ul className="space-y-1 text-sm text-gray-700">
+                            {m.lines.map((line, i) => (
+                              <li key={i}>{line}</li>
+                            ))}
+                          </ul>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-200 space-y-3">
+                  <div className="pt-4 border-t border-gray-200 space-y-2">
                     <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                       {serviceContent.sparePartsHeading}
                     </h2>
                     <p className="text-base text-gray-700 leading-relaxed">
-                      {serviceContent.sparePartsText}
+                      Для подбора и заказа оригинальных запасных частей и комплектующих свяжитесь с
+                      нашей сервисной службой по телефону{' '}
+                      <a
+                        href={`tel:${serviceContent.sparePartsPhoneHref}`}
+                        className="font-semibold text-primary-600 hover:text-primary-700"
+                      >
+                        {serviceContent.sparePartsPhoneDisplay}
+                      </a>{' '}
+                      и электронной почте{' '}
+                      <a
+                        href={`mailto:${serviceContent.sparePartsEmail}`}
+                        className="font-semibold text-primary-600 hover:text-primary-700"
+                      >
+                        {serviceContent.sparePartsEmail}
+                      </a>
+                      .
                     </p>
-                    <a
-                      href={serviceContent.sparePartsUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-medium px-5 py-2.5 rounded-md transition-colors duration-150 text-sm sm:text-base"
-                    >
-                      Открыть каталоги запасных частей
-                      <ExternalLinkSolid className="w-4 h-4" />
-                    </a>
                   </div>
                 </div>
               </div>
@@ -626,49 +929,204 @@ export default function App() {
         <Footer onNavigate={navigateTo} />
       </div>
 
-      {/* Блеклый переключатель у правой границы экрана: шрифт лого и чередование фона блоков */}
-      <aside
-        aria-label="Настройки предпросмотра"
-        className="fixed right-2 sm:right-3 top-1/2 -translate-y-1/2 z-40 opacity-45 hover:opacity-100 transition-opacity duration-150 bg-white/95 border border-gray-300 rounded-lg shadow-sm p-2.5 text-xs text-gray-700 space-y-2.5 max-w-[155px]"
-      >
-        <div className="space-y-1">
-          <div className="font-semibold text-gray-600">Шрифт лого:</div>
-          <div className="flex flex-col gap-1">
-            <button
-              type="button"
-              onClick={() => setLogoFont('serif')}
-              className={`px-2 py-1 rounded text-left transition-colors ${
-                logoFont === 'serif'
-                  ? 'bg-primary-600 text-white font-medium'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              С засечками
-            </button>
-            <button
-              type="button"
-              onClick={() => setLogoFont('sans')}
-              className={`px-2 py-1 rounded text-left transition-colors ${
-                logoFont === 'sans'
-                  ? 'bg-primary-600 text-white font-medium'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              Без засечек
-            </button>
+      {/* Попап для карточек страницы «Индивидуальный заказ» */}
+      {activeIndividualModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="individual-modal-title"
+          onClick={() => setActiveIndividualModal(null)}
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-lg shadow-xl border border-gray-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden"
+          >
+            <div className="bg-primary-600 text-white px-5 py-4 flex items-center justify-between gap-4">
+              <h3 id="individual-modal-title" className="text-lg sm:text-xl font-bold leading-snug">
+                {activeIndividualModal.title}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setActiveIndividualModal(null)}
+                aria-label="Закрыть"
+                className="p-1.5 rounded-md text-white hover:bg-primary-700 transition-colors duration-150 shrink-0"
+              >
+                <CloseSolid className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-5 sm:p-6 space-y-4">
+              <div className="aspect-[4/3] max-h-72 w-full bg-gray-100 rounded-md overflow-hidden border border-gray-200">
+                <img
+                  src={activeIndividualModal.image}
+                  alt={activeIndividualModal.title}
+                  className="w-full h-full object-cover block"
+                />
+              </div>
+
+              <p className="text-base font-serif italic font-semibold text-primary-600 leading-snug">
+                {activeIndividualModal.slogan}
+              </p>
+
+              <div className="pt-2 border-t border-gray-200 space-y-3 text-sm sm:text-base text-gray-700 leading-relaxed">
+                {activeIndividualModal.paragraphs.map((p, idx) => (
+                  <p key={idx}>{p}</p>
+                ))}
+                {activeIndividualModal.warning && (
+                  <p className="font-medium text-gray-900 bg-primary-50 border-l-4 border-primary-600 px-3 py-2 rounded-r">
+                    {activeIndividualModal.warning}
+                  </p>
+                )}
+                <p className="font-serif italic font-semibold text-primary-600">
+                  {activeIndividualModal.closing}
+                </p>
+              </div>
+            </div>
+
+            <div className="px-5 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveIndividualModal(null)
+                  navigateTo('contacts')
+                }}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-primary-700"
+              >
+                Связаться со специалистом
+                <ArrowRightSolid className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveIndividualModal(null)}
+                className="bg-primary-600 hover:bg-primary-700 text-white font-medium px-4 py-2 rounded-md text-sm transition-colors duration-150"
+              >
+                Закрыть
+              </button>
+            </div>
           </div>
         </div>
+      )}
 
-        <label className="flex items-start gap-1.5 pt-2 border-t border-gray-200 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={alternatingBg}
-            onChange={(e) => setAlternatingBg(e.target.checked)}
-            className="mt-0.5 rounded border-gray-300 text-primary-600 focus:ring-primary-600"
-          />
-          <span className="leading-tight">Чередовать фон блоков</span>
-        </label>
-      </aside>
+      {/* Попап для карточек стойлового и пастбищного оборудования */}
+      {activeCatalogItemModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="catalog-modal-title"
+          onClick={() => setActiveCatalogItemModal(null)}
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-lg shadow-xl border border-gray-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden"
+          >
+            <div className="bg-primary-600 text-white px-5 py-4 flex items-center justify-between gap-4">
+              <h3 id="catalog-modal-title" className="text-lg sm:text-xl font-bold leading-snug">
+                {activeCatalogItemModal.title}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setActiveCatalogItemModal(null)}
+                aria-label="Закрыть"
+                className="p-1.5 rounded-md text-white hover:bg-primary-700 transition-colors duration-150 shrink-0"
+              >
+                <CloseSolid className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-5 sm:p-6 space-y-5">
+              <div className="bg-gray-50 rounded-md overflow-hidden border border-gray-200 flex items-center justify-center">
+                <img
+                  src={activeCatalogItemModal.image}
+                  alt={activeCatalogItemModal.title}
+                  className="max-h-72 w-auto object-contain"
+                />
+              </div>
+
+              <div className="space-y-3 text-sm sm:text-base text-gray-700 leading-relaxed">
+                {activeCatalogItemModal.paragraphs.map((p, idx) => (
+                  <p key={idx}>{p}</p>
+                ))}
+              </div>
+
+              {activeCatalogItemModal.subsections && (
+                <div className="space-y-4 pt-2 border-t border-gray-200">
+                  {activeCatalogItemModal.subsections.map((sub) => (
+                    <div key={sub.title} className="space-y-2">
+                      <h4 className="font-bold text-primary-600 text-base sm:text-lg">
+                        {sub.title}
+                      </h4>
+                      <p className="text-sm sm:text-base text-gray-700 leading-relaxed">
+                        {sub.text}
+                      </p>
+                      {sub.images && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                          {sub.images.map((src) => (
+                            <div
+                              key={src}
+                              className="bg-gray-50 border border-gray-200 rounded-md p-2 flex items-center justify-center"
+                            >
+                              <img
+                                src={src}
+                                alt={sub.title}
+                                className="max-h-48 w-auto object-contain"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeCatalogItemModal.schemas && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-200">
+                  {activeCatalogItemModal.schemas.map((sc) => (
+                    <figure
+                      key={sc.src}
+                      className="bg-gray-50 border border-gray-200 rounded-md p-3 flex flex-col items-center gap-2"
+                    >
+                      <img
+                        src={sc.src}
+                        alt={sc.caption}
+                        className="max-h-52 w-auto object-contain"
+                      />
+                      {sc.caption && (
+                        <figcaption className="text-xs sm:text-sm text-gray-600 text-center">
+                          {sc.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="px-5 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveCatalogItemModal(null)
+                  navigateTo('contacts')
+                }}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 hover:text-primary-700"
+              >
+                Связаться со специалистом
+                <ArrowRightSolid className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveCatalogItemModal(null)}
+                className="bg-primary-600 hover:bg-primary-700 text-white font-medium px-4 py-2 rounded-md text-sm transition-colors duration-150"
+              >
+                Закрыть
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Попап с подробной информацией об этапе работы */}
       {activeStageModal && (
