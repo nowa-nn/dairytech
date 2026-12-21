@@ -425,16 +425,30 @@ export default function App() {
                       onClick={() => setActiveCatalogItemModal(item)}
                       className="cursor-pointer bg-white border-2 border-primary-600 hover:ring-2 hover:ring-primary-600 rounded-lg shadow-sm overflow-hidden flex flex-col transition-all duration-150"
                     >
-                      <div className="bg-primary-600 text-white px-4 py-3 text-center min-h-[68px] flex items-center justify-center">
+                      <div className="bg-primary-600 text-white px-4 py-3 text-center min-h-[76px] flex items-center justify-center">
                         <h2 className="text-base sm:text-lg font-bold leading-snug">
-                          {item.title}
+                          {item.titleLines ? (
+                            <>
+                              {item.titleLines[0]}
+                              <br />
+                              {item.titleLines[1]}
+                            </>
+                          ) : (
+                            item.title
+                          )}
                         </h2>
                       </div>
-                      <div className="flex-1 aspect-[4/3] bg-gray-100 overflow-hidden">
+                      <div
+                        className={`flex-1 aspect-[4/3] overflow-hidden flex items-center justify-center ${
+                          item.fitContain ? 'bg-white p-2' : 'bg-gray-100'
+                        }`}
+                      >
                         <img
                           src={item.image}
                           alt={item.title}
-                          className="w-full h-full object-cover block"
+                          className={`w-full h-full block ${
+                            item.fitContain ? 'object-contain' : 'object-cover'
+                          }`}
                         />
                       </div>
                     </article>
@@ -460,17 +474,11 @@ export default function App() {
                 <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 sm:p-8 space-y-6">
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                     <div className="space-y-4 flex-1">
-                      <div>
-                        <h1 className="text-2xl sm:text-3xl font-bold text-primary-600">
-                          {navozPageContent.heading}
-                        </h1>
-                        <p className="text-base sm:text-lg text-gray-600 mt-1">
-                          {navozPageContent.subtitle}
-                        </p>
-                      </div>
+                      <h1 className="text-2xl sm:text-3xl font-bold text-primary-600">
+                        {navozPageContent.introTitle}
+                      </h1>
 
                       <p className="text-base text-gray-700 leading-relaxed">
-                        <span className="font-bold text-gray-900">{navozPageContent.introTitle}</span>{' '}
                         — {navozPageContent.introText}
                       </p>
                     </div>
